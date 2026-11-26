@@ -1,0 +1,54 @@
+networks:
+  br-net:
+    driver: bridge
+
+volumes:
+  logs:
+  lgtm-data:
+  alloy-data:
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    networks:
+      - br-net
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - logs:/app/logs
+
+  lgtm:
+    image: docker.io/grafana/otel-lgtm:0.41.1
+    restart: unless-stopped
+    networks:
+      - br-net
+    ports:
+      - "127.0.0.1:3000:3000"   # Grafana UI
+      - "127.0.0.1:4317:4317"   # OTLP gRPC
+      - "127.0.0.1:4318:4318"   # OTLP HTTP
+    volumes:
+      - lgtm-data:/data
+    environment:
+      - 
+
+  alloy:
+    image: docker.io/grafana/alloy:v1.22.0
+    restart: unless-stopped
+    depends_on:
+      - lgtm
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    netoworks:
+      - br-net
+    ports:
+      - "127.0.0.1:12345:12345"   # Alloy UI / debugging
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro,z
+      - logs:/var/log/app:ro       # same volume the app writes to
+      - alloy-data:/var/lib/alloy/data

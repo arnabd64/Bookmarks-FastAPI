@@ -1,0 +1,14 @@
+.ruff_cache/
+.venv/
+__pycache__/
+logs/
+.git/
+
+# files
+*.md
+*.yml
+config.alloy
+.dockerignore
+.gitignore
+LICENSE
+Dockerfile

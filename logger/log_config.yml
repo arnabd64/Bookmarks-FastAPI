@@ -1,0 +1,37 @@
+version: 1
+disable_existing_loggers: false
+
+filters:
+  correlation_id:
+    (): logger.filter.CorrelationIdFilter
+
+formatters:
+  json:
+    (): logger.formatter.JSON
+
+handlers:
+  console:
+    class: logging.StreamHandler
+    level: INFO
+    formatter: json
+    filters: [correlation_id]
+
+  app:
+    class: logging.handlers.TimedRotatingFileHandler
+    level: INFO
+    formatter: json
+    filters: [correlation_id]
+    filename: ./logs/log.json
+    when: midnight
+    backupCount: 21
+    encoding: utf-8
+
+loggers:
+  app:
+    level: INFO
+    handlers: [console, app]
+    filters: [correlation_id]
+    propagate: false
+
+root:
+  level: INFO
