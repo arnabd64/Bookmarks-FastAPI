@@ -32,7 +32,7 @@ services:
     volumes:
       - lgtm-data:/data
     environment:
-      - 
+      - ENABLE_LOKI_LOGS=true
 
   alloy:
     image: docker.io/grafana/alloy:v1.22.0
@@ -44,7 +44,7 @@ services:
       - --server.http.listen-addr=0.0.0.0:12345
       - --storage.path=/var/lib/alloy/data
       - /etc/alloy/config.alloy
-    netoworks:
+    networks:
       - br-net
     ports:
       - "127.0.0.1:12345:12345"   # Alloy UI / debugging

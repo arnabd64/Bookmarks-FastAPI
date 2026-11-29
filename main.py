@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.exceptions import ItemNotFound
 from app.lifespan import lifespan
-from app.middleware import CorrelationId, LoggingMiddleware
+from app.middleware import CorrelationId, IPDetector, LoggingMiddleware
 from app.router import router
 
 app = FastAPI(lifespan=lifespan)
@@ -16,6 +16,7 @@ logger = logging.getLogger("error")
 
 app.add_middleware(LoggingMiddleware, included=["/bookmarks"])
 app.add_middleware(CorrelationId)
+app.add_middleware(IPDetector)
 app.include_router(router)
 
 

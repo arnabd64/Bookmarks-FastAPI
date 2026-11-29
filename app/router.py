@@ -6,7 +6,7 @@ from sqlmodel.orm.session import Session
 
 from app.service import BookmarkService
 from database import get_session
-from database.models import Bookmark
+from database.models import Bookmark, BookmarkCreate
 
 router = APIRouter(prefix="/bookmarks", tags=["Bookmarks"])
 
@@ -26,7 +26,9 @@ def get_bookmark_by_id(id: int, session: Annotated[Session, Depends(get_session)
 
 
 @router.post("/", status_code=status.HTTP_204_NO_CONTENT)
-def add_bookmark(bookmark: Bookmark, session: Annotated[Session, Depends(get_session)]):
+def add_bookmark(
+    bookmark: BookmarkCreate, session: Annotated[Session, Depends(get_session)]
+):
     service = BookmarkService(session)
     service.create(bookmark)
 
@@ -39,7 +41,7 @@ def delete_bookmark_by_id(id: int, session: Annotated[Session, Depends(get_sessi
 
 @router.patch("/{id}", status_code=status.HTTP_204_NO_CONTENT)
 def update_bookmark(
-    id: int, bookmark: Bookmark, session: Annotated[Session, Depends(get_session)]
+    id: int, bookmark: BookmarkCreate, session: Annotated[Session, Depends(get_session)]
 ):
     service = BookmarkService(session)
     service.update(id, bookmark)

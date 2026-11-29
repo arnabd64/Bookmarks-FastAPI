@@ -4,7 +4,6 @@ Module: logging.formatter
 
 import json
 import logging
-from datetime import datetime
 
 from logger.filter import corr_id_var
 
@@ -12,12 +11,12 @@ from logger.filter import corr_id_var
 class JSON(logging.Formatter):
     _RESERVED = set(vars(logging.makeLogRecord({}))) | {"message", "asctime"}
 
-    def formatTime(self, record: logging.LogRecord, datefmt: str | None = None) -> str:
-        return datetime.fromtimestamp(record.created).astimezone().isoformat()
+    def _formatTime(self, record: logging.LogRecord, datefmt: str | None = None):
+        return record.created
 
     def format(self, record: logging.LogRecord) -> str:
         event = {
-            "timestamp": self.formatTime(record),
+            "timestamp": self._formatTime(record),
             "name": record.name,
             "level": record.levelname,
             "message": record.getMessage(),

@@ -1,0 +1,71 @@
+// Discover Logs
+local.file_match "app_logs" {
+  path_targets = [{
+    __path__ = "/var/log/app/*.json",
+    service  = "fastapi",
+    job      = "bookmarks-app",
+  }]
+}
+
+// Tail Logs
+loki.source.file "app_logs" {
+  targets    = local.file_match.app_logs.targets
+  forward_to = [loki.process.app_logs.receiver]
+}
+
+
+// Transformation
+loki.process "app_logs" {
+  forward_to = [otelcol.receiver.loki.app_logs.receiver]
+
+  stage.json {
+    expressions = {
+      level          = "level",
+      logger_name    = "name",
+      correlation_id = "correlation_id",
+      timestamp      = "timestamp",
+    }
+  }
+
+  stage.labels {
+    values = {
+      level       = "level",
+      logger_name = "logger_name",
+    }
+  }
+
+  stage.timestamp {
+    source = "timestamp"
+    format = "Unix"
+  }
+}
+
+// Converts Logs to OTel
+otelcol.receiver.loki "app_logs" {
+  output {
+    logs = [otelcol.processor.batch.default.input]
+  }
+}
+
+// Batching
+otelcol.processor.batch "default" {
+  timeout = "2s"
+  send_batch_size = 1000
+  send_batch_max_size = 2000
+
+  output {
+    logs = [otelcol.exporter.otlp.lgtm.input]
+  }
+}
+
+// Exporter
+otelcol.exporter.otlp "lgtm" {
+  client {
+    endpoint = "lgtm:4317"
+    compression = "gzip"
+
+    tls {
+      insecure = true
+    }
+  }
+}
